@@ -1,0 +1,29 @@
+{
+  "name": "otel-demo-tests",
+  "version": "1.0.0",
+  "description": "Test tu dong cho OpenTelemetry Demo 3.2.0",
+  "scripts": {
+    "app:up": "node scripts/app.mjs core",
+    "app:kafka": "node scripts/app.mjs kafka",
+    "app:telemetry": "node scripts/app.mjs telemetry",
+    "app:reset-flags": "node scripts/app.mjs reset-flags",
+    "app:down": "node scripts/app.mjs down",
+    "test": "playwright test",
+    "test:smoke": "playwright test specs/smoke",
+    "test:api": "playwright test specs/api",
+    "test:ui": "playwright test specs/ui",
+    "test:flags": "playwright test specs/flags",
+    "test:kafka": "playwright test specs/kafka",
+    "test:telemetry": "playwright test specs/telemetry",
+    "test:perf": "node perf/run.mjs",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}

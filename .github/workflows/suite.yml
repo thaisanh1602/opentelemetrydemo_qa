@@ -1,0 +1,74 @@
+# Dùng chung cho pr.yml và nightly.yml: dựng demo ở một chế độ rồi chạy một số nhóm test.
+name: suite
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: core, kafka hoặc telemetry
+        type: string
+        required: true
+      specs:
+        description: Thư mục test, cách nhau bằng dấu cách
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Tải mã nguồn demo
+        run: |
+          git clone --depth 1 --branch 3.2.0 https://github.com/open-telemetry/opentelemetry-demo.git ../app
+          # flagd-ui trong container chạy bằng user khác nhưng cần ghi vào thư mục này
+          chmod -R a+rwX ../app/src/flagd
+
+      - name: Dựng demo
+        env:
+          MODE: ${{ inputs.mode }}
+        run: node scripts/app.mjs "$MODE"
+
+      - name: Chạy test
+        env:
+          SPECS: ${{ inputs.specs }}
+        run: |
+          read -ra specs <<< "$SPECS"
+          npx playwright test "${specs[@]}"
+
+      - name: Gom log container khi trượt
+        if: failure()
+        run: |
+          mkdir -p container-logs
+          docker ps -a
+          for name in $(docker ps -a --format '{{.Names}}'); do
+            docker logs --tail 500 "$name" > "container-logs/$name.log" 2>&1
+          done
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-${{ inputs.mode }}
+          path: |
+            tests/playwright-report/
+            tests/container-logs/
+          if-no-files-found: ignore
+          retention-days: 14

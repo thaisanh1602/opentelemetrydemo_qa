@@ -1,0 +1,6 @@
+# Mã nguồn demo, tải lại bằng: npm run app:up
+app/
+node_modules/
+# Cấu hình riêng của từng máy
+.vscode/
+.env

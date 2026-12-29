@@ -1,0 +1,12 @@
+# Nâng RAM cho hai service bị nghẽn vì giới hạn 20 MB (BUG-18). Thêm bằng: -f config/compose.memory.yaml
+services:
+  product-catalog:
+    deploy:
+      resources:
+        limits:
+          memory: 100M
+  checkout:
+    deploy:
+      resources:
+        limits:
+          memory: 100M

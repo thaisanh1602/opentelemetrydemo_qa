@@ -1,0 +1,27 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 18 * * *' # 1 giờ sáng giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  p1:
+    name: ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: core
+            specs: specs/flags
+          - mode: kafka
+            specs: specs/kafka
+          - mode: telemetry
+            specs: specs/telemetry
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: ${{ matrix.mode }}
+      specs: ${{ matrix.specs }}

@@ -1,0 +1,21 @@
+name: PR
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  p0:
+    name: Smoke, API, UI
+    uses: ./.github/workflows/suite.yml
+    with:
+      mode: core
+      specs: specs/smoke specs/api specs/ui
